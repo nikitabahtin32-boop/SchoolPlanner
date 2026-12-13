@@ -1,6 +1,5 @@
 
 name: Build Android APK
-
 on:
   workflow_dispatch:
   push:
@@ -11,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -26,21 +25,22 @@ jobs:
           gradle-version: '8.9'
 
       - name: Set up Android SDK
-        uses: uses: android-actions/setup-android@v4 
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
-      - name: Install Android SDK packages
-        run:uses: android-actions/setup-android@v4 
-         
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Find project folder
+      - name: Locate project
         run: |
           if [ -f app/build.gradle.kts ]; then
             echo "PROJECT_DIR=." >> "$GITHUB_ENV"
           elif [ -f SchoolPlanner/app/build.gradle.kts ]; then
             echo "PROJECT_DIR=SchoolPlanner" >> "$GITHUB_ENV"
           else
-            echo "Android project not found"
-            find . -maxdepth 4 -name build.gradle.kts
+            echo "Project not found"
+            find . -name build.gradle.kts
             exit 1
           fi
 
@@ -55,3 +55,4 @@ jobs:
           name: SchoolPlanner-debug-apk
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
